@@ -1,6 +1,8 @@
 #include "lis3dh.hpp"
 #include <cstdio>
 
+#define VERBOSE 1
+
 LIS3DH::LIS3DH(i2c_inst_t *i2c_type) {
     i2c = i2c_type;
 }
@@ -15,21 +17,33 @@ bool LIS3DH::begin(uint32_t reg1234_config) {
     }
 
     uint8_t temp_reg = (reg1234_config >> 24);
+#ifdef VERBOSE
+    fprintf(stderr, "write_register with %02X\n", temp_reg);
+#endif
     if (write_register(LIS3DH_REG_CTRL_1, temp_reg) < 1) {
         return false;
     }
 
     temp_reg = (reg1234_config >> 16);
+#ifdef VERBOSE
+    fprintf(stderr, "write_register with %02X\n", temp_reg);
+#endif
     if (write_register(LIS3DH_REG_CTRL_2, temp_reg) < 1) {
         return false;
     } 
 
     temp_reg = (reg1234_config >> 8);
+#ifdef VERBOSE
+    fprintf(stderr, "write_register with %02X\n", temp_reg);
+#endif
     if (write_register(LIS3DH_REG_CTRL_3, temp_reg) < 1) {
         return false;
     } 
 
     temp_reg = (reg1234_config & 0xFF);
+#ifdef VERBOSE
+    fprintf(stderr, "write_register with %02X\n", temp_reg);
+#endif
     if (write_register(LIS3DH_REG_CTRL_4, temp_reg) < 1) {
         return false;
     } 
@@ -42,6 +56,9 @@ bool LIS3DH::begin(uint32_t reg1234_config) {
     else if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_16G)
         lsb = 48;
 
+#ifdef VERBOSE
+    fprintf(stderr, "configuration success\n", temp_reg);
+#endif
     return true;
 }
 
@@ -72,12 +89,12 @@ bool LIS3DH::read_accel(float *x, float *y, float *z) {
 }
 
 uint8_t LIS3DH::get_id() {
-    uint8_t val;
-    uint8_t reg = LIS3DH_REG_WHO_AM_I;
-
+    uint8_t val = 0;
+    uint8_t reg = LIS3DH_REG_WHO_AM_I;	
+    
     i2c_write_timeout_us(i2c, LIS3DH_ADDR, &reg, 1, true, LIS3DH_BYTE_TIMEOUT_US);
     i2c_read_timeout_us(i2c, LIS3DH_ADDR, &val, 1, false, LIS3DH_BYTE_TIMEOUT_US);
-
+    
     return val;
 }
 
