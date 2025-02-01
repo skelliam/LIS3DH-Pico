@@ -6,8 +6,14 @@
 
 #define LIS3DH_ADDR (0x18)
 
+#define LIS3DH_REG_TEMP_CFG (0x1F)
 #define LIS3DH_REG_CTRL_1 (0x20)
+#define LIS3DH_REG_CTRL_2 (0x21)
+#define LIS3DH_REG_CTRL_3 (0x22)
 #define LIS3DH_REG_CTRL_4 (0x23)
+#define LIS3DH_REG_CTRL_5 (0x24)
+#define LIS3DH_REG_CTRL_6 (0x25)
+#define LIS3DH_REG_REFERENCE (0x26)
 #define LIS3DH_REG_STATUS (0x27)
 #define LIS3DH_REG_OUT_X_L (0x28)
 #define LIS3DH_REG_OUT_Y_L (0x2A)
@@ -17,6 +23,41 @@
 #define LI3DH_WHO_AM_I (0x33)
 
 #define LIS3DH_BYTE_TIMEOUT_US (1000)
+
+#define LIS3DH_CTRLREG1_POWERDOWN 0x00
+#define LIS3DH_CTRLREG1_NORMAL_1HZ 0x10  //normal and lowpower modes both this frequency
+#define LIS3DH_CTRLREG1_NORMAL_10HZ 0x20
+#define LIS3DH_CTRLREG1_NORMAL_25HZ 0x30
+#define LIS3DH_CTRLREG1_NORMAL_50HZ 0x40
+#define LIS3DH_CTRLREG1_NORMAL_100HZ 0x50
+#define LIS3DH_CTRLREG1_NORMAL_200HZ 0x60
+#define LIS3DH_CTRLREG1_NORMAL_400HZ 0x70
+#define LIS3DH_CTRLREG1_LOWPOWER_1600HZ 0x80
+#define LIS3DH_CTRLREG1_NORMAL_1250HZ_LOWPOWER_5000HZ 0x90
+
+#define LIS3DH_CTRLREG1_LOWPOWER_ENABLE 0x08
+#define LIS3DH_CTRLREG1_ZAXIS_ENABLE 0x04
+#define LIS3DH_CTRLREG1_YAXIS_ENABLE 0x02
+#define LIS3DH_CTRLREG1_XAXIS_ENABLE 0x01
+
+#define LIS3DH_CTRLREG4_FULLSCALE_RES_2G 0x00 //default
+#define LIS3DH_CTRLREG4_FULLSCALE_RES_4G 0x10
+#define LIS3DH_CTRLREG4_FULLSCALE_RES_8G 0x20
+#define LIS3DH_CTRLREG4_FULLSCALE_RES_16G 0x30
+#define LIS3DH_CTRLREG4_BLOCK_DATA_UPDATE_ENABLE 0x80
+#define LIS3DH_CTRLREG4_LITTLE_ENDIAN_ENABLE 0x40 
+#define LIS3DH_CTRLREG4_HIGHRES_ENABLE 0x08
+#define LIS3DH_CTRLREG4_SELFTEST_TEST0_ENABLE 0x02
+#define LIS3DH_CTRLREG4_SELFTEST_TEST1_ENABLE 0x04
+
+#define LIS3DH_STATUSREG_ZYXAXIS_OVERRUN 0x80
+#define LIS3DH_STATUSREG_ZAXIS_OVERRUN 0x40
+#define LIS3DH_STATUSREG_YAXIS_OVERRUN 0x20
+#define LIS3DH_STATUSREG_XAXIS_OVERRUN 0x10
+#define LIS3DH_STATUSREG_ZYXAXIS_NEWDATA_AVAIL 0x08
+#define LIS3DH_STATUSREG_ZAXIS_NEWDATA_AVAIL 0x04
+#define LIS3DH_STATUSREG_YAXIS_NEWDATA_AVAIL 0x02
+#define LIS3DH_STATUSREG_XAXIS_NEWDATA_AVAIL 0x01
 
 /**
  * Representation of the LIS3DH sensor
@@ -31,10 +72,11 @@ public:
 
     /**
      * Attempts to establish a connection with the sensor and initiates a software reset.
-     * @param g_range The full-scale range of the sensor
+     * @param configuration of control registers 1-4; default value is X,Y,Z axis enabled, 16g resolution, 1250Hz data rate in normal mode, 5000Hz data rate in low power mode
+     *        
      * @return True on successful connection, false otherwise
      */
-    bool begin(int g_range = 16);
+    bool begin(uint32_t reg1234_config = ((LIS3DH_CTRLREG1_NORMAL_1250HZ_LOWPOWER_5000HZ | LIS3DH_CTRLREG1_ZAXIS_ENABLE | LIS3DH_CTRLREG1_YAXIS_ENABLE | LIS3DH_CTRLREG1_XAXIS_ENABLE) << 24) | LIS3DH_CTRLREG4_FULLSCALE_RES_16G);
 
     /**
      * Reads 3-axis acceleration values in G's.

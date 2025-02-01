@@ -5,7 +5,7 @@ LIS3DH::LIS3DH(i2c_inst_t *i2c_type) {
     i2c = i2c_type;
 }
 
-bool LIS3DH::begin(int g_range) {
+bool LIS3DH::begin(uint32_t reg1234_config) {
     uint8_t whoami = get_id();
     if (whoami != LI3DH_WHO_AM_I) {
 #ifdef VERBOSE
@@ -14,39 +14,33 @@ bool LIS3DH::begin(int g_range) {
         return false;
     }
 
-    if (write_register(LIS3DH_REG_CTRL_1, 0x97) < 1) {
+    uint8_t temp_reg = (reg1234_config >> 24);
+    if (write_register(LIS3DH_REG_CTRL_1, temp_reg) < 1) {
         return false;
     }
 
-    uint8_t config;
+    temp_reg = (reg1234_config >> 16);
+    if (write_register(LIS3DH_REG_CTRL_2, temp_reg) < 1) {
+        return false;
+    } 
 
-    switch (g_range) {
-    case 2:
-        config = 0b00000000;
-        lsb = 4;
-        break;
-    case 4:
-        config = 0b00010000;
+    temp_reg = (reg1234_config >> 8);
+    if (write_register(LIS3DH_REG_CTRL_3, temp_reg) < 1) {
+        return false;
+    } 
+
+    temp_reg = (reg1234_config & 0xFF);
+    if (write_register(LIS3DH_REG_CTRL_4, temp_reg) < 1) {
+        return false;
+    } 
+
+    lsb = 4;
+    if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_4G)
         lsb = 8;
-        break;
-    case 8:
-        config = 0b00100000;
+    else if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_8G)
         lsb = 16;
-        break;
-    case 16:
-        config = 0b00110000;
+    else if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_16G)
         lsb = 48;
-        break;
-    default:
-#ifdef VERBOSE
-        fprintf(stderr, "Error: Invalid G range for accelerometer\n");
-#endif
-        return false;
-    }
-
-    if (write_register(LIS3DH_REG_CTRL_4, config) < 1) {
-        return false;
-    }
 
     return true;
 }
