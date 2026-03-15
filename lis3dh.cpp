@@ -49,12 +49,12 @@ bool LIS3DH::begin(uint32_t reg1234_config) {
     } 
 
     lsb = 4;
-    if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_4G)
-        lsb = 8;
-    else if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_8G)
-        lsb = 16;
-    else if (temp_reg & LIS3DH_CTRLREG4_FULLSCALE_RES_16G)
-        lsb = 48;
+    switch (temp_reg & 0x30) {
+        case LIS3DH_CTRLREG4_FULLSCALE_RES_4G:  lsb = 8;  break;
+        case LIS3DH_CTRLREG4_FULLSCALE_RES_8G:  lsb = 16; break;
+        case LIS3DH_CTRLREG4_FULLSCALE_RES_16G: lsb = 48; break;
+        default: break; // 0x00 = ±2g, lsb stays 4
+    }
 
 #ifdef VERBOSE
     fprintf(stderr, "configuration success\n", temp_reg);
